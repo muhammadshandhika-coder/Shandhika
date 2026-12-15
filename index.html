@@ -31,7 +31,6 @@
     }
     @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
 
-    /* Ruang Kantor Virtual 5 Agen */
     .office {
       width: 100%; max-width: 680px; background: radial-gradient(circle at top, #16292d 0%, #0b1114 85%);
       border: 2px solid var(--border); border-radius: 12px; padding: 14px;
@@ -58,7 +57,6 @@
       font-size: 12px; line-height: 1.4; min-height: 44px;
     }
 
-    /* Panel Keputusan Bawah */
     .decision-box {
       width: 100%; max-width: 680px; background: var(--panel);
       border: 1px solid var(--border); border-radius: 10px; padding: 14px;
@@ -72,7 +70,6 @@
     .tag-buy { background: var(--buy); color: #000; }
     .tag-sell { background: var(--sell); color: #fff; }
 
-    /* Pengaturan API */
     .config-box {
       width: 100%; max-width: 680px; background: var(--panel);
       border: 1px solid var(--border); border-radius: 10px; padding: 12px;
@@ -165,8 +162,8 @@
 
   <div class="config-box">
     <div class="small"><strong>PENGATURAN API GRATIS (Tersimpan otomatis di browser HP Anda)</strong></div>
-    <input type="password" id="td-key" placeholder="Tempel Twelve Data API Key di sini..." />
-    <input type="password" id="gemini-key" placeholder="Tempel Gemini API Key di sini..." />
+    <input type="text" id="td-key" placeholder="Tempel Twelve Data API Key di sini..." />
+    <input type="text" id="gemini-key" placeholder="Tempel Gemini API Key (AIzaSy...) di sini..." />
     <div class="btn-row">
       <button class="btn-save" onclick="simpanKunci()">Simpan Kunci</button>
       <button class="btn-run" id="btn-analisa" onclick="jalankanAnalisa()">▶ Analisa Sekarang</button>
@@ -174,13 +171,11 @@
   </div>
 
   <script>
-    // Jam WIB real-time
     setInterval(() => {
       const now = new Date();
       document.getElementById('clock').innerText = now.toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' }) + ' WIB';
     }, 1000);
 
-    // Muat kunci tersimpan
     window.onload = () => {
       document.getElementById('td-key').value = localStorage.getItem('td_key') || '';
       document.getElementById('gemini-key').value = localStorage.getItem('gemini_key') || '';
@@ -188,7 +183,7 @@
 
     function simpanKunci() {
       localStorage.setItem('td_key', document.getElementById('td-key').value.trim());
-      localStorage.setItem('gemini_key', document.getElementById('gemini-key').value.trim());
+      localStorage.setItem('gemini_key', document.getElementById('gemini_key').value.trim());
       alert('API Key berhasil disimpan di browser!');
     }
 
@@ -196,8 +191,30 @@
       const url = `https://api.twelvedata.com/time_series?symbol=XAU/USD&interval=${interval}&outputsize=30&apikey=${apiKey}`;
       const res = await fetch(url);
       const data = await res.json();
-      if (!data.values) throw new Error(data.message || 'Gagal mengambil data XAU/USD');
+      if (!data.values) throw new Error('TwelveData: ' + (data.message || 'Gagal mengambil data XAU/USD'));
       return data.values.reverse().map(c => `${c.datetime}|O:${c.open},H:${c.high},L:${c.low},C:${c.close}`).join('\n');
+    }
+
+    async function panggilGemini(geminiKey, prompt) {
+      const models = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+      let lastError = '';
+
+      for (const model of models) {
+        const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${geminiKey}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: { responseMimeType: "application/json" }
+          })
+        });
+        const aiData = await resp.json();
+        if (aiData.candidates && aiData.candidates[0] && aiData.candidates[0].content) {
+          return aiData.candidates[0].content.parts[0].text;
+        }
+        lastError = aiData.error ? aiData.error.message : JSON.stringify(aiData);
+      }
+      throw new Error('Gemini API: ' + lastError);
     }
 
     async function jalankanAnalisa() {
@@ -223,7 +240,7 @@ ${h1}
 Data M15 (30 candle):
 ${m15}
 
-Tugas: Analisa untuk eksekusi manual di M15 (hindari sinyal palsu). Balas HANYA dalam format JSON murni tanpa markdown dengan struktur persis berikut:
+Analisa untuk eksekusi manual di M15. Balas dalam JSON dengan key persis berikut:
 {
   "keputusan": "BUY" atau "SELL" atau "WAIT",
   "ringkasan": "1 kalimat perintah singkat",
@@ -235,14 +252,7 @@ Tugas: Analisa untuk eksekusi manual di M15 (hindari sinyal palsu). Balas HANYA 
   "agen5": "Angka pasti Entry, SL, TP1, TP2 (max 30 kata)"
 }`;
 
-        const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${geminiKey}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
-        });
-
-        const aiData = await resp.json();
-        let rawText = aiData.candidates[0].content.parts[0].text;
+        let rawText = await panggilGemini(geminiKey, prompt);
         rawText = rawText.replace(/```json|```/g, '').trim();
         const hasil = JSON.parse(rawText);
 
@@ -259,7 +269,7 @@ Tugas: Analisa untuk eksekusi manual di M15 (hindari sinyal palsu). Balas HANYA 
         badge.className = 'signal-tag ' + (hasil.keputusan === 'BUY' ? 'tag-buy' : hasil.keputusan === 'SELL' ? 'tag-sell' : 'tag-wait');
 
       } catch (err) {
-        alert('Terjadi kendala: ' + err.message);
+        alert('Terjadi kendala:\n' + err.message);
       } finally {
         btn.disabled = false;
         btn.innerText = '▶ Analisa Sekarang';
