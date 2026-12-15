@@ -82,11 +82,17 @@
     .btn-row { display: flex; gap: 8px; }
     button {
       flex: 1; padding: 10px; border: none; border-radius: 6px; font-weight: bold;
-      cursor: pointer; font-size: 13px;
+      cursor: pointer; font-size: 12px;
     }
     .btn-run { background: var(--accent); color: #000; }
+    .btn-stop { background: var(--sell); color: #fff; display: none; }
     .btn-save { background: #263238; color: #fff; }
     .small { font-size: 11px; color: var(--muted); }
+    .timer-bar {
+      background: #070d0f; border: 1px dashed #2e4d59; border-radius: 6px;
+      padding: 6px 10px; font-size: 11px; color: #ffd54f; text-align: center;
+      display: none;
+    }
   </style>
 </head>
 <body>
@@ -155,22 +161,31 @@
   <div class="decision-box">
     <div style="margin-bottom:6px;">
       <span id="signal-badge" class="signal-tag tag-wait">WAIT</span>
-      <strong id="signal-title">Tekan "Analisa Sekarang" untuk rapat 5 agen</strong>
+      <strong id="signal-title">Klik "Mulai Auto-Analisa" untuk rapat otomatis tiap 15 menit</strong>
     </div>
     <div class="small" id="signal-detail">Eksekusi Buy/Sell dilakukan manual di aplikasi MT5 Anda sesuai angka di atas.</div>
   </div>
 
   <div class="config-box">
-    <div class="small"><strong>PENGATURAN API GRATIS (Tersimpan otomatis di browser HP Anda)</strong></div>
+    <div class="timer-bar" id="timer-bar">
+      🔄 Mode Otomatis Aktif • Update berikutnya dalam: <strong id="countdown">15:00</strong>
+    </div>
+    <div class="small"><strong>PENGATURAN API GRATIS (Tersimpan otomatis di browser)</strong></div>
     <input type="text" id="td-key" placeholder="Tempel Twelve Data API Key di sini..." />
     <input type="text" id="gemini-key" placeholder="Tempel Gemini API Key di sini..." />
     <div class="btn-row">
       <button class="btn-save" onclick="simpanKunci()">Simpan Kunci</button>
-      <button class="btn-run" id="btn-analisa" onclick="jalankanAnalisa()">▶ Analisa Sekarang</button>
+      <button class="btn-run" id="btn-analisa" onclick="mulaiAutoAnalisa()">▶ Mulai Auto-Analisa (15m)</button>
+      <button class="btn-stop" id="btn-stop" onclick="hentikanAutoAnalisa()">⏹ Hentikan Auto</button>
     </div>
   </div>
 
   <script>
+    let autoTimer = null;
+    let countdownTimer = null;
+    let sisaDetik = 900; // 15 menit = 900 detik
+    let sedangProses = false;
+
     setInterval(() => {
       const now = new Date();
       document.getElementById('clock').innerText = now.toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' }) + ' WIB';
@@ -183,8 +198,49 @@
 
     function simpanKunci() {
       localStorage.setItem('td_key', document.getElementById('td-key').value.trim());
-      localStorage.setItem('gemini_key', document.getElementById('gemini-key').value.trim());
-      alert('API Key berhasil disimpan di browser!');
+      localStorage.setItem('gemini_key', document.getElementById('gemini_key').value.trim());
+    }
+
+    function mulaiAutoAnalisa() {
+      const tdKey = document.getElementById('td-key').value.trim();
+      const geminiKey = document.getElementById('gemini-key').value.trim();
+      if (!tdKey || !geminiKey) return alert('Isi kedua API Key gratis terlebih dahulu!');
+      simpanKunci();
+
+      document.getElementById('btn-analisa').style.display = 'none';
+      document.getElementById('btn-stop').style.display = 'block';
+      document.getElementById('timer-bar').style.display = 'block';
+
+      jalankanAnalisa();
+      resetCountdown();
+
+      if (autoTimer) clearInterval(autoTimer);
+      autoTimer = setInterval(() => {
+        jalankanAnalisa();
+        resetCountdown();
+      }, 900000); // 15 menit
+    }
+
+    function hentikanAutoAnalisa() {
+      clearInterval(autoTimer);
+      clearInterval(countdownTimer);
+      autoTimer = null;
+      countdownTimer = null;
+      document.getElementById('btn-analisa').style.display = 'block';
+      document.getElementById('btn-stop').style.display = 'none';
+      document.getElementById('timer-bar').style.display = 'none';
+    }
+
+    function resetCountdown() {
+      sisaDetik = 900;
+      if (countdownTimer) clearInterval(countdownTimer);
+      countdownTimer = setInterval(() => {
+        sisaDetik--;
+        if (sisaDetik < 0) sisaDetik = 0;
+        const m = String(Math.floor(sisaDetik / 60)).padStart(2, '0');
+        const s = String(sisaDetik % 60).padStart(2, '0');
+        document.getElementById('countdown').innerText = `${m}:${s}`;
+      }, 1000);
     }
 
     async function ambilData(interval, apiKey) {
@@ -196,7 +252,7 @@
     }
 
     async function panggilGemini(geminiKey, prompt) {
-      const models = ['gemini-3.8-flash'];
+      const models = ['gemini-3.8-flash', 'gemini-3.8-flash-lite', 'gemini-2.5-flash'];
       let lastError = '';
 
       for (const model of models) {
@@ -218,14 +274,13 @@
     }
 
     async function jalankanAnalisa() {
+      if (sedangProses) return;
+      sedangProses = true;
+
       const tdKey = document.getElementById('td-key').value.trim();
       const geminiKey = document.getElementById('gemini-key').value.trim();
-      if (!tdKey || !geminiKey) return alert('Isi kedua API Key gratis terlebih dahulu!');
-      simpanKunci();
-
-      const btn = document.getElementById('btn-analisa');
-      btn.disabled = true;
-      btn.innerText = '⏳ Rapat 5 Agen...';
+      const titleEl = document.getElementById('signal-title');
+      titleEl.innerText = '⏳ 5 Agen sedang rapat menganalisa candle terbaru...';
 
       try {
         const [h1, m15] = await Promise.all([ambilData('1h', tdKey), ambilData('15min', tdKey)]);
@@ -262,17 +317,17 @@ Analisa untuk eksekusi manual di M15. Balas dalam JSON dengan key persis berikut
         document.getElementById('a3').innerText = hasil.agen3;
         document.getElementById('a4').innerText = hasil.agen4;
         document.getElementById('a5').innerText = hasil.agen5;
-        document.getElementById('signal-title').innerText = hasil.ringkasan;
+        titleEl.innerText = hasil.ringkasan;
+        document.getElementById('signal-detail').innerText = `Terakhir diperbarui otomatis pukul ${jamWIB} WIB`;
 
         const badge = document.getElementById('signal-badge');
         badge.innerText = hasil.keputusan;
         badge.className = 'signal-tag ' + (hasil.keputusan === 'BUY' ? 'tag-buy' : hasil.keputusan === 'SELL' ? 'tag-sell' : 'tag-wait');
 
       } catch (err) {
-        alert('Terjadi kendala:\n' + err.message);
+        titleEl.innerText = '⚠️ Gagal update otomatis (akan dicoba lagi 15m berikutnya): ' + err.message;
       } finally {
-        btn.disabled = false;
-        btn.innerText = '▶ Analisa Sekarang';
+        sedangProses = false;
       }
     }
   </script>
