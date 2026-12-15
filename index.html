@@ -163,7 +163,7 @@
   <div class="config-box">
     <div class="small"><strong>PENGATURAN API GRATIS (Tersimpan otomatis di browser HP Anda)</strong></div>
     <input type="text" id="td-key" placeholder="Tempel Twelve Data API Key di sini..." />
-    <input type="text" id="gemini-key" placeholder="Tempel Gemini API Key (AIzaSy...) di sini..." />
+    <input type="text" id="gemini-key" placeholder="Tempel Gemini API Key di sini..." />
     <div class="btn-row">
       <button class="btn-save" onclick="simpanKunci()">Simpan Kunci</button>
       <button class="btn-run" id="btn-analisa" onclick="jalankanAnalisa()">▶ Analisa Sekarang</button>
@@ -183,7 +183,7 @@
 
     function simpanKunci() {
       localStorage.setItem('td_key', document.getElementById('td-key').value.trim());
-      localStorage.setItem('gemini_key', document.getElementById('gemini_key').value.trim());
+      localStorage.setItem('gemini_key', document.getElementById('gemini-key').value.trim());
       alert('API Key berhasil disimpan di browser!');
     }
 
