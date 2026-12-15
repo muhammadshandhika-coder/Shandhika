@@ -161,175 +161,18 @@
   <div class="decision-box">
     <div style="margin-bottom:6px;">
       <span id="signal-badge" class="signal-tag tag-wait">WAIT</span>
-      <strong id="signal-title">Klik "Mulai Auto-Analisa" untuk rapat otomatis tiap 15 menit</strong>
+      <strong id="signal-title">Klik "Mulai Auto-Analisa" untuk rapat otomatis tiap candle M15</strong>
     </div>
     <div class="small" id="signal-detail">Eksekusi Buy/Sell dilakukan manual di aplikasi MT5 Anda sesuai angka di atas.</div>
   </div>
 
   <div class="config-box">
     <div class="timer-bar" id="timer-bar">
-      🔄 Mode Otomatis Aktif • Update berikutnya dalam: <strong id="countdown">15:00</strong>
+      🔄 Auto-Sync Candle M15 Aktif • Update berikutnya dalam: <strong id="countdown">--:--</strong>
     </div>
     <div class="small"><strong>PENGATURAN API GRATIS (Tersimpan otomatis di browser)</strong></div>
     <input type="text" id="td-key" placeholder="Tempel Twelve Data API Key di sini..." />
     <input type="text" id="gemini-key" placeholder="Tempel Gemini API Key di sini..." />
     <div class="btn-row">
       <button class="btn-save" onclick="simpanKunci()">Simpan Kunci</button>
-      <button class="btn-run" id="btn-analisa" onclick="mulaiAutoAnalisa()">▶ Mulai Auto-Analisa (15m)</button>
-      <button class="btn-stop" id="btn-stop" onclick="hentikanAutoAnalisa()">⏹ Hentikan Auto</button>
-    </div>
-  </div>
-
-  <script>
-    let autoTimer = null;
-    let countdownTimer = null;
-    let sisaDetik = 900; // 15 menit = 900 detik
-    let sedangProses = false;
-
-    setInterval(() => {
-      const now = new Date();
-      document.getElementById('clock').innerText = now.toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' }) + ' WIB';
-    }, 1000);
-
-    window.onload = () => {
-      document.getElementById('td-key').value = localStorage.getItem('td_key') || '';
-      document.getElementById('gemini-key').value = localStorage.getItem('gemini_key') || '';
-    };
-
-    function simpanKunci() {
-      localStorage.setItem('td_key', document.getElementById('td-key').value.trim());
-      localStorage.setItem('gemini_key', document.getElementById('gemini_key').value.trim());
-    }
-
-    function mulaiAutoAnalisa() {
-      const tdKey = document.getElementById('td-key').value.trim();
-      const geminiKey = document.getElementById('gemini-key').value.trim();
-      if (!tdKey || !geminiKey) return alert('Isi kedua API Key gratis terlebih dahulu!');
-      simpanKunci();
-
-      document.getElementById('btn-analisa').style.display = 'none';
-      document.getElementById('btn-stop').style.display = 'block';
-      document.getElementById('timer-bar').style.display = 'block';
-
-      jalankanAnalisa();
-      resetCountdown();
-
-      if (autoTimer) clearInterval(autoTimer);
-      autoTimer = setInterval(() => {
-        jalankanAnalisa();
-        resetCountdown();
-      }, 900000); // 15 menit
-    }
-
-    function hentikanAutoAnalisa() {
-      clearInterval(autoTimer);
-      clearInterval(countdownTimer);
-      autoTimer = null;
-      countdownTimer = null;
-      document.getElementById('btn-analisa').style.display = 'block';
-      document.getElementById('btn-stop').style.display = 'none';
-      document.getElementById('timer-bar').style.display = 'none';
-    }
-
-    function resetCountdown() {
-      sisaDetik = 900;
-      if (countdownTimer) clearInterval(countdownTimer);
-      countdownTimer = setInterval(() => {
-        sisaDetik--;
-        if (sisaDetik < 0) sisaDetik = 0;
-        const m = String(Math.floor(sisaDetik / 60)).padStart(2, '0');
-        const s = String(sisaDetik % 60).padStart(2, '0');
-        document.getElementById('countdown').innerText = `${m}:${s}`;
-      }, 1000);
-    }
-
-    async function ambilData(interval, apiKey) {
-      const url = `https://api.twelvedata.com/time_series?symbol=XAU/USD&interval=${interval}&outputsize=30&apikey=${apiKey}`;
-      const res = await fetch(url);
-      const data = await res.json();
-      if (!data.values) throw new Error('TwelveData: ' + (data.message || 'Gagal mengambil data XAU/USD'));
-      return data.values.reverse().map(c => `${c.datetime}|O:${c.open},H:${c.high},L:${c.low},C:${c.close}`).join('\n');
-    }
-
-    async function panggilGemini(geminiKey, prompt) {
-      const models = ['gemini-3.8-flash', 'gemini-3.8-flash-lite', 'gemini-2.5-flash'];
-      let lastError = '';
-
-      for (const model of models) {
-        const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${geminiKey}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: { responseMimeType: "application/json" }
-          })
-        });
-        const aiData = await resp.json();
-        if (aiData.candidates && aiData.candidates[0] && aiData.candidates[0].content) {
-          return aiData.candidates[0].content.parts[0].text;
-        }
-        lastError = aiData.error ? aiData.error.message : JSON.stringify(aiData);
-      }
-      throw new Error('Gemini API: ' + lastError);
-    }
-
-    async function jalankanAnalisa() {
-      if (sedangProses) return;
-      sedangProses = true;
-
-      const tdKey = document.getElementById('td-key').value.trim();
-      const geminiKey = document.getElementById('gemini-key').value.trim();
-      const titleEl = document.getElementById('signal-title');
-      titleEl.innerText = '⏳ 5 Agen sedang rapat menganalisa candle terbaru...';
-
-      try {
-        const [h1, m15] = await Promise.all([ambilData('1h', tdKey), ambilData('15min', tdKey)]);
-        const lastClose = m15.split('\n').pop().split('C:')[1];
-        document.getElementById('harga-live').innerText = parseFloat(lastClose).toFixed(2);
-
-        const jamWIB = new Date().toLocaleTimeString('id-ID', { timeZone: 'Asia/Jakarta' });
-        const prompt = `Kamu adalah sistem 5 Agen AI Analisis Trading XAUUSD (Gold). Waktu sekarang: ${jamWIB} WIB.
-Data H1 (30 candle):
-${h1}
-
-Data M15 (30 candle):
-${m15}
-
-Analisa untuk eksekusi manual di M15. Balas dalam JSON dengan key persis berikut:
-{
-  "keputusan": "BUY" atau "SELL" atau "WAIT",
-  "ringkasan": "1 kalimat perintah singkat",
-  "zona_layar": "contoh: Sell 3715-3723 | Buy 3675-3682",
-  "agen1": "Analisis tren H1 singkat (max 25 kata)",
-  "agen2": "Status sesi pasar WIB saat ini & peringatan jam rawan/berita (max 25 kata)",
-  "agen3": "Angka pasti Zona Sell dan Zona Buy terdekat (max 25 kata)",
-  "agen4": "Konfirmasi candle M15 terakhir: masuk sekarang atau tunggu (max 25 kata)",
-  "agen5": "Angka pasti Entry, SL, TP1, TP2 (max 30 kata)"
-}`;
-
-        let rawText = await panggilGemini(geminiKey, prompt);
-        rawText = rawText.replace(/```json|```/g, '').trim();
-        const hasil = JSON.parse(rawText);
-
-        document.getElementById('zona-layar').innerText = hasil.zona_layar;
-        document.getElementById('a1').innerText = hasil.agen1;
-        document.getElementById('a2').innerText = hasil.agen2;
-        document.getElementById('a3').innerText = hasil.agen3;
-        document.getElementById('a4').innerText = hasil.agen4;
-        document.getElementById('a5').innerText = hasil.agen5;
-        titleEl.innerText = hasil.ringkasan;
-        document.getElementById('signal-detail').innerText = `Terakhir diperbarui otomatis pukul ${jamWIB} WIB`;
-
-        const badge = document.getElementById('signal-badge');
-        badge.innerText = hasil.keputusan;
-        badge.className = 'signal-tag ' + (hasil.keputusan === 'BUY' ? 'tag-buy' : hasil.keputusan === 'SELL' ? 'tag-sell' : 'tag-wait');
-
-      } catch (err) {
-        titleEl.innerText = '⚠️ Gagal update otomatis (akan dicoba lagi 15m berikutnya): ' + err.message;
-      } finally {
-        sedangProses = false;
-      }
-    }
-  </script>
-</body>
-</html>
+      <button class="btn-run" id="btn-analisa" onclick="mulaiAutoAnalisa()">▶ Mulai Auto-Analisa (M15)</button>
