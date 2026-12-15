@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kantor 5 Agen AI - XAUUSD</title>
+  <style>
+    :root {
+      --bg: #0b1114;
+      --panel: #121c21;
+      --border: #1f333d;
+      --accent: #00e676;
+      --sell: #ff5252;
+      --buy: #00e676;
+      --text: #e0f2f1;
+      --muted: #80cbc4;
+    }
+    * { box-sizing: border-box; font-family: 'Courier New', Courier, monospace; }
+    body {
+      margin: 0; background: var(--bg); color: var(--text);
+      display: flex; flex-direction: column; align-items: center; padding: 12px;
+    }
+    .header {
+      width: 100%; max-width: 680px; display: flex; justify-content: space-between;
+      align-items: center; padding: 10px 14px; background: var(--panel);
+      border: 1px solid var(--border); border-radius: 8px; margin-bottom: 12px;
+    }
+    .badge-live {
+      background: #b71c1c; color: #fff; padding: 2px 8px; border-radius: 4px;
+      font-size: 12px; font-weight: bold; animation: pulse 1.5s infinite;
+    }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+    /* Ruang Kantor Virtual 5 Agen */
+    .office {
+      width: 100%; max-width: 680px; background: radial-gradient(circle at top, #16292d 0%, #0b1114 85%);
+      border: 2px solid var(--border); border-radius: 12px; padding: 14px;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px;
+    }
+    .wall-screen {
+      grid-column: span 2; background: #070d0f; border: 1px solid #2e4d59;
+      border-radius: 8px; padding: 10px; display: flex; justify-content: space-between;
+      align-items: center; flex-wrap: wrap; gap: 8px;
+    }
+    .agent-card {
+      background: rgba(18, 28, 33, 0.9); border: 1px solid var(--border);
+      border-radius: 8px; padding: 10px; position: relative; transition: 0.2s;
+    }
+    .agent-card.full { grid-column: span 2; }
+    .agent-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .avatar {
+      width: 28px; height: 28px; border-radius: 4px; display: flex;
+      align-items: center; justify-content: center; font-weight: bold; font-size: 15px;
+    }
+    .agent-name { font-size: 12px; font-weight: bold; color: var(--accent); }
+    .bubble {
+      background: #ffffff; color: #111; border-radius: 6px; padding: 8px;
+      font-size: 12px; line-height: 1.4; min-height: 44px;
+    }
+
+    /* Panel Keputusan Bawah */
+    .decision-box {
+      width: 100%; max-width: 680px; background: var(--panel);
+      border: 1px solid var(--border); border-radius: 10px; padding: 14px;
+      margin-bottom: 12px;
+    }
+    .signal-tag {
+      display: inline-block; padding: 4px 12px; border-radius: 4px;
+      font-weight: bold; font-size: 15px; margin-right: 8px;
+    }
+    .tag-wait { background: #37474f; color: #fff; }
+    .tag-buy { background: var(--buy); color: #000; }
+    .tag-sell { background: var(--sell); color: #fff; }
+
+    /* Pengaturan API */
+    .config-box {
+      width: 100%; max-width: 680px; background: var(--panel);
+      border: 1px solid var(--border); border-radius: 10px; padding: 12px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    input {
+      width: 100%; padding: 8px; background: #070d0f; border: 1px solid var(--border);
+      color: var(--text); border-radius: 6px; font-size: 12px;
+    }
+    .btn-row { display: flex; gap: 8px; }
+    button {
+      flex: 1; padding: 10px; border: none; border-radius: 6px; font-weight: bold;
+      cursor: pointer; font-size: 13px;
+    }
+    .btn-run { background: var(--accent); color: #000; }
+    .btn-save { background: #263238; color: #fff; }
+    .small { font-size: 11px; color: var(--muted); }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div>
+      <strong>KANTOR AI AGENT • XAUUSD</strong><br>
+      <span class="small" id="clock">Menunggu sinkronisasi waktu...</span>
+    </div>
+    <span class="badge-live">● LIVE M15/H1</span>
+  </div>
+
+  <div class="office">
+    <div class="wall-screen">
+      <div>
+        <span class="small">ZONA INCARAN H1/M15</span><br>
+        <strong id="zona-layar" style="color:#ffd54f;">Belum dipindai</strong>
+      </div>
+      <div style="text-align:right;">
+        <span class="small">HARGA TERAKHIR</span><br>
+        <strong id="harga-live" style="font-size:18px; color:#00e676;">---.--</strong>
+      </div>
+    </div>
+
+    <div class="agent-card">
+      <div class="agent-head">
+        <div class="avatar" style="background:#1b5e20;">📈</div>
+        <div class="agent-name">AGEN 1: TREN H1</div>
+      </div>
+      <div class="bubble" id="a1">Menunggu perintah analisa...</div>
+    </div>
+
+    <div class="agent-card">
+      <div class="agent-head">
+        <div class="avatar" style="background:#0d47a1;">👮</div>
+        <div class="agent-name">AGEN 2: SATPAM BERITA</div>
+      </div>
+      <div class="bubble" id="a2">Siap mengecek jam sesi pasar & risiko berita.</div>
+    </div>
+
+    <div class="agent-card">
+      <div class="agent-head">
+        <div class="avatar" style="background:#e65100;">🎯</div>
+        <div class="agent-name">AGEN 3: PEMBURU ZONA</div>
+      </div>
+      <div class="bubble" id="a3">Menunggu pemetaan Supply & Demand...</div>
+    </div>
+
+    <div class="agent-card">
+      <div class="agent-head">
+        <div class="avatar" style="background:#4a148c;">⚡</div>
+        <div class="agent-name">AGEN 4: EKSEKUTOR M15</div>
+      </div>
+      <div class="bubble" id="a4">Memantau penutupan candle M15...</div>
+    </div>
+
+    <div class="agent-card full">
+      <div class="agent-head">
+        <div class="avatar" style="background:#b71c1c;">🛡️</div>
+        <div class="agent-name">AGEN 5: MANAJER RISIKO (SL & TP)</div>
+      </div>
+      <div class="bubble" id="a5">Parameter Entry, Stop Loss, dan Take Profit akan muncul di sini.</div>
+    </div>
+  </div>
+
+  <div class="decision-box">
+    <div style="margin-bottom:6px;">
+      <span id="signal-badge" class="signal-tag tag-wait">WAIT</span>
+      <strong id="signal-title">Tekan "Analisa Sekarang" untuk rapat 5 agen</strong>
+    </div>
+    <div class="small" id="signal-detail">Eksekusi Buy/Sell dilakukan manual di aplikasi MT5 Anda sesuai angka di atas.</div>
+  </div>
+
+  <div class="config-box">
+    <div class="small"><strong>PENGATURAN API GRATIS (Tersimpan otomatis di browser HP Anda)</strong></div>
+    <input type="password" id="td-key" placeholder="Tempel Twelve Data API Key di sini..." />
+    <input type="password" id="gemini-key" placeholder="Tempel Gemini API Key di sini..." />
+    <div class="btn-row">
+      <button class="btn-save" onclick="simpanKunci()">Simpan Kunci</button>
+      <button class="btn-run" id="btn-analisa" onclick="jalankanAnalisa()">▶ Analisa Sekarang</button>
+    </div>
+  </div>
+
+  <script>
+    // Jam WIB real-time
+    setInterval(() => {
+      const now = new Date();
+      document.getElementById('clock').innerText = now.toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' }) + ' WIB';
+    }, 1000);
+
+    // Muat kunci tersimpan
+    window.onload = () => {
+      document.getElementById('td-key').value = localStorage.getItem('td_key') || '';
+      document.getElementById('gemini-key').value = localStorage.getItem('gemini_key') || '';
+    };
+
+    function simpanKunci() {
+      localStorage.setItem('td_key', document.getElementById('td-key').value.trim());
+      localStorage.setItem('gemini_key', document.getElementById('gemini-key').value.trim());
+      alert('API Key berhasil disimpan di browser!');
+    }
+
+    async function ambilData(interval, apiKey) {
+      const url = `https://api.twelvedata.com/time_series?symbol=XAU/USD&interval=${interval}&outputsize=30&apikey=${apiKey}`;
+      const res = await fetch(url);
+      const data = await res.json();
+      if (!data.values) throw new Error(data.message || 'Gagal mengambil data XAU/USD');
+      return data.values.reverse().map(c => `${c.datetime}|O:${c.open},H:${c.high},L:${c.low},C:${c.close}`).join('\n');
+    }
+
+    async function jalankanAnalisa() {
+      const tdKey = document.getElementById('td-key').value.trim();
+      const geminiKey = document.getElementById('gemini-key').value.trim();
+      if (!tdKey || !geminiKey) return alert('Isi kedua API Key gratis terlebih dahulu!');
+      simpanKunci();
+
+      const btn = document.getElementById('btn-analisa');
+      btn.disabled = true;
+      btn.innerText = '⏳ Rapat 5 Agen...';
+
+      try {
+        const [h1, m15] = await Promise.all([ambilData('1h', tdKey), ambilData('15min', tdKey)]);
+        const lastClose = m15.split('\n').pop().split('C:')[1];
+        document.getElementById('harga-live').innerText = parseFloat(lastClose).toFixed(2);
+
+        const jamWIB = new Date().toLocaleTimeString('id-ID', { timeZone: 'Asia/Jakarta' });
+        const prompt = `Kamu adalah sistem 5 Agen AI Analisis Trading XAUUSD (Gold). Waktu sekarang: ${jamWIB} WIB.
+Data H1 (30 candle):
+${h1}
+
+Data M15 (30 candle):
+${m15}
+
+Tugas: Analisa untuk eksekusi manual di M15 (hindari sinyal palsu). Balas HANYA dalam format JSON murni tanpa markdown dengan struktur persis berikut:
+{
+  "keputusan": "BUY" atau "SELL" atau "WAIT",
+  "ringkasan": "1 kalimat perintah singkat",
+  "zona_layar": "contoh: Sell 3715-3723 | Buy 3675-3682",
+  "agen1": "Analisis tren H1 singkat (max 25 kata)",
+  "agen2": "Status sesi pasar WIB saat ini & peringatan jam rawan/berita (max 25 kata)",
+  "agen3": "Angka pasti Zona Sell dan Zona Buy terdekat (max 25 kata)",
+  "agen4": "Konfirmasi candle M15 terakhir: masuk sekarang atau tunggu (max 25 kata)",
+  "agen5": "Angka pasti Entry, SL, TP1, TP2 (max 30 kata)"
+}`;
+
+        const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${geminiKey}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+        });
+
+        const aiData = await resp.json();
+        let rawText = aiData.candidates[0].content.parts[0].text;
+        rawText = rawText.replace(/```json|```/g, '').trim();
+        const hasil = JSON.parse(rawText);
+
+        document.getElementById('zona-layar').innerText = hasil.zona_layar;
+        document.getElementById('a1').innerText = hasil.agen1;
+        document.getElementById('a2').innerText = hasil.agen2;
+        document.getElementById('a3').innerText = hasil.agen3;
+        document.getElementById('a4').innerText = hasil.agen4;
+        document.getElementById('a5').innerText = hasil.agen5;
+        document.getElementById('signal-title').innerText = hasil.ringkasan;
+
+        const badge = document.getElementById('signal-badge');
+        badge.innerText = hasil.keputusan;
+        badge.className = 'signal-tag ' + (hasil.keputusan === 'BUY' ? 'tag-buy' : hasil.keputusan === 'SELL' ? 'tag-sell' : 'tag-wait');
+
+      } catch (err) {
+        alert('Terjadi kendala: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerText = '▶ Analisa Sekarang';
+      }
+    }
+  </script>
+</body>
+</html>
