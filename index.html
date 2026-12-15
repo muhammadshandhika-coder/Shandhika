@@ -5,73 +5,71 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Kantor 5 Agen AI - XAUUSD</title>
   <style>
-    :root {
-      --bg: #0b1114; --panel: #121c21; --border: #1f333d;
-      --accent: #00e676; --sell: #ff5252; --buy: #00e676;
-      --text: #e0f2f1; --muted: #80cbc4;
-    }
-    * { box-sizing: border-box; font-family: 'Courier New', Courier, monospace; }
-    body { margin: 0; background: var(--bg); color: var(--text); display: flex; flex-direction: column; align-items: center; padding: 12px; }
-    .header, .decision-box, .config-box { width: 100%; max-width: 680px; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 12px; }
-    .header { display: flex; justify-content: space-between; align-items: center; }
-    .badge-live { background: #b71c1c; color: #fff; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; animation: pulse 1.5s infinite; }
-    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
-    .office { width: 100%; max-width: 680px; background: radial-gradient(circle at top, #16292d 0%, #0b1114 85%); border: 2px solid var(--border); border-radius: 12px; padding: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
-    .wall-screen { grid-column: span 2; background: #070d0f; border: 1px solid #2e4d59; border-radius: 8px; padding: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
-    .agent-card { background: rgba(18, 28, 33, 0.9); border: 1px solid var(--border); border-radius: 8px; padding: 10px; }
-    .agent-card.full { grid-column: span 2; }
-    .agent-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
-    .avatar { width: 28px; height: 28px; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 15px; }
-    .agent-name { font-size: 12px; font-weight: bold; color: var(--accent); }
-    .bubble { background: #ffffff; color: #111; border-radius: 6px; padding: 8px; font-size: 12px; line-height: 1.4; min-height: 44px; }
-    .signal-tag { display: inline-block; padding: 4px 12px; border-radius: 4px; font-weight: bold; font-size: 15px; margin-right: 8px; }
-    .tag-wait { background: #37474f; color: #fff; }
-    .tag-buy { background: var(--buy); color: #000; }
-    .tag-sell { background: var(--sell); color: #fff; }
-    .config-box { display: flex; flex-direction: column; gap: 8px; }
-    input { width: 100%; padding: 8px; background: #070d0f; border: 1px solid var(--border); color: var(--text); border-radius: 6px; font-size: 12px; }
-    .btn-row { display: flex; gap: 8px; }
-    button { flex: 1; padding: 10px; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 12px; }
-    .btn-run { background: var(--accent); color: #000; }
-    .btn-stop { background: var(--sell); color: #fff; display: none; }
-    .btn-save { background: #263238; color: #fff; }
-    .small { font-size: 11px; color: var(--muted); }
-    .timer-bar { background: #070d0f; border: 1px dashed #2e4d59; border-radius: 6px; padding: 6px 10px; font-size: 11px; color: #ffd54f; text-align: center; display: none; }
+    :root { --bg:#0b1114; --panel:#121c21; --border:#1f333d; --accent:#00e676; --sell:#ff5252; --buy:#00e676; --text:#e0f2f1; --muted:#80cbc4; }
+    * { box-sizing:border-box; font-family:'Courier New',Courier,monospace; }
+    body { margin:0; background:var(--bg); color:var(--text); display:flex; flex-direction:column; align-items:center; padding:12px; }
+    .header,.decision-box,.score-box,.config-box { width:100%; max-width:680px; background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:12px; margin-bottom:12px; }
+    .header { display:flex; justify-content:space-between; align-items:center; }
+    .badge-live { background:#b71c1c; color:#fff; padding:2px 8px; border-radius:4px; font-size:12px; font-weight:bold; animation:pulse 1.5s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.4;} }
+    .office { width:100%; max-width:680px; background:radial-gradient(circle at top,#16292d 0%,#0b1114 85%); border:2px solid var(--border); border-radius:12px; padding:14px; display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px; }
+    .wall-screen { grid-column:span 2; background:#070d0f; border:1px solid #2e4d59; border-radius:8px; padding:10px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; }
+    .agent-card { background:rgba(18,28,33,0.9); border:1px solid var(--border); border-radius:8px; padding:10px; }
+    .agent-card.full { grid-column:span 2; }
+    .agent-head { display:flex; align-items:center; gap:8px; margin-bottom:6px; }
+    .avatar { width:28px; height:28px; border-radius:4px; display:flex; align-items:center; justify-content:center; font-size:15px; }
+    .agent-name { font-size:12px; font-weight:bold; color:var(--accent); }
+    .bubble { background:#ffffff; color:#111; border-radius:6px; padding:8px; font-size:12px; line-height:1.4; min-height:44px; }
+    .signal-tag { display:inline-block; padding:4px 12px; border-radius:4px; font-weight:bold; font-size:15px; margin-right:8px; }
+    .tag-wait { background:#37474f; color:#fff; }
+    .tag-buy { background:var(--buy); color:#000; }
+    .tag-sell { background:var(--sell); color:#fff; }
+
+    /* Papan Skor Akurasi */
+    .score-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-top:8px; text-align:center; }
+    .score-item { background:#070d0f; border:1px solid var(--border); border-radius:8px; padding:8px; }
+    .score-num { font-size:18px; font-weight:bold; display:block; margin-top:2px; }
+    .history-list { margin-top:8px; font-size:11px; color:var(--muted); border-top:1px dashed var(--border); padding-top:6px; }
+
+    .config-box { display:flex; flex-direction:column; gap:8px; }
+    input { width:100%; padding:8px; background:#070d0f; border:1px solid var(--border); color:var(--text); border-radius:6px; font-size:12px; }
+    .btn-row { display:flex; gap:8px; }
+    button { flex:1; padding:10px; border:none; border-radius:6px; font-weight:bold; cursor:pointer; font-size:12px; }
+    .btn-run { background:var(--accent); color:#000; }
+    .btn-stop { background:var(--sell); color:#fff; display:none; }
+    .btn-save { background:#263238; color:#fff; }
+    .btn-mini { padding:4px 8px; font-size:10px; background:#263238; color:#cfd8dc; flex:none; border-radius:4px; }
+    .small { font-size:11px; color:var(--muted); }
+    .timer-bar { background:#070d0f; border:1px dashed #2e4d59; border-radius:6px; padding:6px 10px; font-size:11px; color:#ffd54f; text-align:center; display:none; }
   </style>
 </head>
 <body>
-
   <div class="header">
-    <div><strong>KANTOR AI AGENT • XAUUSD</strong><br><span class="small" id="clock">Sinkronisasi waktu...</span></div>
+    <div><strong>KANTOR AI AGENT • XAUUSD (v7)</strong><br><span class="small" id="clock">Memuat jam...</span></div>
     <span class="badge-live">● LIVE M15/H1</span>
   </div>
 
   <div class="office">
     <div class="wall-screen">
       <div><span class="small">ZONA INCARAN H1/M15</span><br><strong id="zona-layar" style="color:#ffd54f;">Belum dipindai</strong></div>
-      <div style="text-align:right;"><span class="small">HARGA TERAKHIR</span><br><strong id="harga-live" style="font-size:18px; color:#00e676;">---.--</strong></div>
+      <div style="text-align:right;"><span class="small">HARGA TERAKHIR</span><br><strong id="harga-live" style="font-size:18px;color:#00e676;">---.--</strong></div>
     </div>
-
     <div class="agent-card">
       <div class="agent-head"><div class="avatar" style="background:#1b5e20;">📈</div><div class="agent-name">AGEN 1: TREN H1</div></div>
       <div class="bubble" id="a1">Menunggu perintah analisa...</div>
     </div>
-
     <div class="agent-card">
       <div class="agent-head"><div class="avatar" style="background:#0d47a1;">👮</div><div class="agent-name">AGEN 2: SATPAM BERITA</div></div>
       <div class="bubble" id="a2">Siap mengecek jam sesi pasar & risiko berita.</div>
     </div>
-
     <div class="agent-card">
       <div class="agent-head"><div class="avatar" style="background:#e65100;">🎯</div><div class="agent-name">AGEN 3: PEMBURU ZONA</div></div>
       <div class="bubble" id="a3">Menunggu pemetaan Supply & Demand...</div>
     </div>
-
     <div class="agent-card">
       <div class="agent-head"><div class="avatar" style="background:#4a148c;">⚡</div><div class="agent-name">AGEN 4: EKSEKUTOR M15</div></div>
       <div class="bubble" id="a4">Memantau penutupan candle M15...</div>
     </div>
-
     <div class="agent-card full">
       <div class="agent-head"><div class="avatar" style="background:#b71c1c;">🛡️</div><div class="agent-name">AGEN 5: MANAJER RISIKO (SL & TP)</div></div>
       <div class="bubble" id="a5">Parameter Entry, Stop Loss, dan Take Profit akan muncul di sini.</div>
@@ -84,6 +82,29 @@
       <strong id="signal-title">Klik "Mulai Auto-Analisa" untuk rapat otomatis tiap candle M15</strong>
     </div>
     <div class="small" id="signal-detail">Eksekusi Buy/Sell dilakukan manual di aplikasi MT5 Anda sesuai angka di atas.</div>
+  </div>
+
+  <!-- PAPAN SKOR AKURASI TEBAKAN -->
+  <div class="score-box">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <strong style="font-size:12px; color:#ffd54f;">📊 RAPOR AKURASI TEBAKAN (M15)</strong>
+      <button type="button" class="btn-mini" id="btn-reset-skor">Reset Skor</button>
+    </div>
+    <div class="score-grid">
+      <div class="score-item">
+        <span class="small">BENAR (WIN)</span>
+        <span class="score-num" id="skor-benar" style="color:#00e676;">0</span>
+      </div>
+      <div class="score-item">
+        <span class="small">SALAH (LOSS)</span>
+        <span class="score-num" id="skor-salah" style="color:#ff5252;">0</span>
+      </div>
+      <div class="score-item">
+        <span class="small">WIN RATE</span>
+        <span class="score-num" id="skor-persen" style="color:#ffd54f;">0%</span>
+      </div>
+    </div>
+    <div class="history-list" id="riwayat-tebakan">Belum ada tebakan BUY/SELL yang dievaluasi.</div>
   </div>
 
   <div class="config-box">
@@ -104,6 +125,77 @@
     let sedangProses = false;
     let wakeLock = null;
 
+    // Muat data skor dari localStorage
+    function getSkorData() {
+      const saved = localStorage.getItem('xau_skor_v7');
+      if (saved) {
+        try { return JSON.parse(saved); } catch (e) {}
+      }
+      return { benar: 0, salah: 0, pending: null, riwayat: [] };
+    }
+
+    function saveSkorData(data) {
+      localStorage.setItem('xau_skor_v7', JSON.stringify(data));
+      renderSkor();
+    }
+
+    function renderSkor() {
+      const data = getSkorData();
+      document.getElementById('skor-benar').innerText = data.benar;
+      document.getElementById('skor-salah').innerText = data.salah;
+      const total = data.benar + data.salah;
+      const persen = total > 0 ? Math.round((data.benar / total) * 100) : 0;
+      document.getElementById('skor-persen').innerText = persen + '%';
+
+      const riwayatEl = document.getElementById('riwayat-tebakan');
+      let teks = '';
+      if (data.pending) {
+        teks += '⏳ Aktif memantau: <strong>' + data.pending.arah + '</strong> di ' + data.pending.entry.toFixed(2) + ' (pukul ' + data.pending.waktu + ')<br>';
+      }
+      if (data.riwayat.length > 0) {
+        teks += 'Riwayat terakhir: ' + data.riwayat.slice(0, 5).join(' | ');
+      } else if (!data.pending) {
+        teks = 'Belum ada tebakan BUY/SELL yang dievaluasi.';
+      }
+      riwayatEl.innerHTML = teks;
+    }
+
+    // Evaluasi tebakan sebelumnya menggunakan candle M15 terbaru
+    function evaluasiTebakanSebelumnya(candleTerakhir, hargaSekarang) {
+      const data = getSkorData();
+      if (!data.pending) return;
+
+      const p = data.pending;
+      // Pastikan sudah berpindah candle / minimal berselang > 5 menit dari saat tebakan dibuat
+      if (Date.now() - p.timestamp < 300000) return;
+
+      const high = parseFloat(candleTerakhir.high);
+      const low = parseFloat(candleTerakhir.low);
+      const close = hargaSekarang;
+      let hasilBenar = false;
+
+      if (p.arah === 'BUY') {
+        if (p.tp && high >= p.tp) hasilBenar = true;
+        else if (p.sl && low <= p.sl) hasilBenar = false;
+        else hasilBenar = close > p.entry;
+      } else if (p.arah === 'SELL') {
+        if (p.tp && low <= p.tp) hasilBenar = true;
+        else if (p.sl && high >= p.sl) hasilBenar = false;
+        else hasilBenar = close < p.entry;
+      }
+
+      if (hasilBenar) {
+        data.benar += 1;
+        data.riwayat.unshift('✅ ' + p.arah + ' (' + p.entry.toFixed(1) + '→' + close.toFixed(1) + ')');
+      } else {
+        data.salah += 1;
+        data.riwayat.unshift('❌ ' + p.arah + ' (' + p.entry.toFixed(1) + '→' + close.toFixed(1) + ')');
+      }
+      if (data.riwayat.length > 10) data.riwayat.pop();
+      data.pending = null;
+      saveSkorData(data);
+    }
+
     function hitungTargetM15Berikutnya() {
       const now = new Date();
       const blokBerikutnya = (Math.floor(now.getMinutes() / 15) + 1) * 15;
@@ -112,7 +204,7 @@
       return target.getTime();
     }
 
-    setInterval(() => {
+    function updateClock() {
       const now = new Date();
       document.getElementById('clock').innerText = now.toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' }) + ' WIB';
       if (autoAktif && targetBerikutnya > 0) {
@@ -127,9 +219,11 @@
           document.getElementById('countdown').innerText = m + ':' + s;
         }
       }
-    }, 1000);
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
 
-    document.addEventListener('visibilitychange', () => {
+    document.addEventListener('visibilitychange', function() {
       if (!document.hidden && autoAktif && Date.now() >= targetBerikutnya) {
         targetBerikutnya = hitungTargetM15Berikutnya();
         jalankanAnalisa();
@@ -144,20 +238,13 @@
     async function mulaiAutoAnalisa() {
       const tdKey = document.getElementById('td-key').value.trim();
       const geminiKey = document.getElementById('gemini-key').value.trim();
-      if (!tdKey || !geminiKey) {
-        alert('Isi kedua API Key gratis terlebih dahulu!');
-        return;
-      }
+      if (!tdKey || !geminiKey) { alert('Isi kedua API Key gratis terlebih dahulu!'); return; }
       simpanKunci();
       autoAktif = true;
       document.getElementById('btn-analisa').style.display = 'none';
       document.getElementById('btn-stop').style.display = 'block';
       document.getElementById('timer-bar').style.display = 'block';
-
-      try {
-        if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen');
-      } catch (e) {}
-
+      try { if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen'); } catch (e) {}
       targetBerikutnya = hitungTargetM15Berikutnya();
       jalankanAnalisa();
     }
@@ -171,24 +258,28 @@
       document.getElementById('timer-bar').style.display = 'none';
     }
 
-    async function ambilData(interval, apiKey) {
+    async function ambilDataRaw(interval, apiKey) {
       const url = 'https://api.twelvedata.com/time_series?symbol=XAU/USD&interval=' + interval + '&outputsize=30&apikey=' + apiKey;
       const res = await fetch(url);
       const data = await res.json();
       if (!data.values) throw new Error('TwelveData: ' + (data.message || 'Gagal mengambil data'));
-      return data.values.reverse().map(c => c.datetime + '|O:' + c.open + ',H:' + c.high + ',L:' + c.low + ',C:' + c.close).join('\n');
+      return data.values.reverse();
     }
 
     async function panggilGemini(geminiKey, prompt) {
       const models = ['gemini-3.8-flash', 'gemini-3.5-flash-lite'];
       let lastError = '';
-      for (const model of models) {
-        const resp = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent?key=' + geminiKey, {
+      for (let i = 0; i < models.length; i++) {
+        const config = { responseMimeType: 'application/json' };
+        if (models[i].indexOf('3.8') !== -1) {
+          config.thinkingConfig = { thinkingBudget: 1024 };
+        }
+        const resp = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + models[i] + ':generateContent?key=' + geminiKey, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: { responseMimeType: 'application/json' }
+            generationConfig: config
           })
         });
         const aiData = await resp.json();
@@ -203,19 +294,27 @@
     async function jalankanAnalisa() {
       if (sedangProses) return;
       sedangProses = true;
-
       const tdKey = document.getElementById('td-key').value.trim();
       const geminiKey = document.getElementById('gemini-key').value.trim();
       const titleEl = document.getElementById('signal-title');
       titleEl.innerText = '⏳ 5 Agen sedang rapat menganalisa penutupan candle M15...';
 
       try {
-        const [h1, m15] = await Promise.all([ambilData('1h', tdKey), ambilData('15min', tdKey)]);
-        const lastClose = m15.split('\n').pop().split('C:')[1];
-        document.getElementById('harga-live').innerText = parseFloat(lastClose).toFixed(2);
+        const hasilData = await Promise.all([ambilDataRaw('1h', tdKey), ambilDataRaw('15min', tdKey)]);
+        const arrH1 = hasilData[0];
+        const arrM15 = hasilData[1];
+        const lastCandle = arrM15[arrM15.length - 1];
+        const hargaSekarang = parseFloat(lastCandle.close);
+        document.getElementById('harga-live').innerText = hargaSekarang.toFixed(2);
+
+        // Evaluasi tebakan sebelumnya terlebih dahulu
+        evaluasiTebakanSebelumnya(lastCandle, hargaSekarang);
+
+        const h1Text = arrH1.map(function(c) { return c.datetime + '|O:' + c.open + ',H:' + c.high + ',L:' + c.low + ',C:' + c.close; }).join('\n');
+        const m15Text = arrM15.map(function(c) { return c.datetime + '|O:' + c.open + ',H:' + c.high + ',L:' + c.low + ',C:' + c.close; }).join('\n');
 
         const jamWIB = new Date().toLocaleTimeString('id-ID', { timeZone: 'Asia/Jakarta' });
-        const prompt = 'Kamu sistem 5 Agen AI Analisis XAUUSD. Waktu: ' + jamWIB + ' WIB.\nData H1:\n' + h1 + '\nData M15:\n' + m15 + '\nAnalisa untuk entry manual M15. Balas JSON persis:\n{"keputusan":"BUY/SELL/WAIT","ringkasan":"1 kalimat singkat","zona_layar":"Sell XXXX-XXXX | Buy XXXX-XXXX","agen1":"Tren H1 max 25 kata","agen2":"Sesi pasar WIB & risiko berita max 25 kata","agen3":"Zona Sell & Buy terdekat max 25 kata","agen4":"Konfirmasi candle M15 terakhir max 25 kata","agen5":"Angka Entry, SL, TP1, TP2 max 30 kata"}';
+        const prompt = 'Kamu sistem 5 Agen AI Analisis XAUUSD. Waktu: ' + jamWIB + ' WIB. Data H1:\n' + h1Text + '\nData M15:\n' + m15Text + '\nAnalisa untuk entry manual M15. Balas JSON persis: {"keputusan":"BUY atau SELL atau WAIT","entry_angka":0,"sl_angka":0,"tp1_angka":0,"ringkasan":"1 kalimat singkat","zona_layar":"Sell XXXX-XXXX | Buy XXXX-XXXX","agen1":"Tren H1 max 25 kata","agen2":"Sesi pasar WIB & risiko berita max 25 kata","agen3":"Zona Sell & Buy terdekat max 25 kata","agen4":"Konfirmasi candle M15 terakhir max 25 kata","agen5":"Angka Entry, SL, TP1, TP2 max 30 kata"}';
 
         let rawText = await panggilGemini(geminiKey, prompt);
         rawText = rawText.replace(/```json|```/g, '').trim();
@@ -230,9 +329,26 @@
         titleEl.innerText = hasil.ringkasan;
         document.getElementById('signal-detail').innerText = 'Terakhir diperbarui otomatis pukul ' + jamWIB + ' WIB';
 
+        const keputusan = (hasil.keputusan || 'WAIT').toUpperCase().trim();
         const badge = document.getElementById('signal-badge');
-        badge.innerText = hasil.keputusan;
-        badge.className = 'signal-tag ' + (hasil.keputusan === 'BUY' ? 'tag-buy' : hasil.keputusan === 'SELL' ? 'tag-sell' : 'tag-wait');
+        badge.innerText = keputusan;
+        badge.className = 'signal-tag ' + (keputusan === 'BUY' ? 'tag-buy' : keputusan === 'SELL' ? 'tag-sell' : 'tag-wait');
+
+        // Jika keputusan BUY atau SELL dan belum ada tebakan pending, simpan untuk dievaluasi di candle berikutnya
+        if (keputusan === 'BUY' || keputusan === 'SELL') {
+          const skorData = getSkorData();
+          if (!skorData.pending) {
+            skorData.pending = {
+              arah: keputusan,
+              entry: parseFloat(hasil.entry_angka) || hargaSekarang,
+              sl: parseFloat(hasil.sl_angka) || 0,
+              tp: parseFloat(hasil.tp1_angka) || 0,
+              waktu: jamWIB,
+              timestamp: Date.now()
+            };
+            saveSkorData(skorData);
+          }
+        }
       } catch (err) {
         titleEl.innerText = '⚠️ Gagal update (dicoba lagi candle berikutnya): ' + err.message;
       } finally {
@@ -242,9 +358,15 @@
 
     document.getElementById('td-key').value = localStorage.getItem('td_key') || '';
     document.getElementById('gemini-key').value = localStorage.getItem('gemini_key') || '';
-    document.getElementById('btn-simpan').addEventListener('click', () => { simpanKunci(); alert('API Key tersimpan!'); });
+    document.getElementById('btn-simpan').addEventListener('click', function() { simpanKunci(); alert('API Key tersimpan!'); });
     document.getElementById('btn-analisa').addEventListener('click', mulaiAutoAnalisa);
     document.getElementById('btn-stop').addEventListener('click', hentikanAutoAnalisa);
+    document.getElementById('btn-reset-skor').addEventListener('click', function() {
+      if (confirm('Reset hitungan Benar & Salah kembali ke 0?')) {
+        saveSkorData({ benar: 0, salah: 0, pending: null, riwayat: [] });
+      }
+    });
+    renderSkor();
   </script>
 </body>
 </html>
